@@ -1,0 +1,95 @@
+# ─────────────────────────────────────────────────────────────────────────────
+# agente.yaml · todos los datos y parámetros de TU agente
+# El código no lleva nada del negocio escrito a mano: todo sale de aquí.
+# Este archivo de ejemplo es de un estudio de yoga ficticio. Cámbialo por el tuyo.
+# Donde no tengas el dato todavía, escribe PENDIENTE: el agente no arranca así.
+# ─────────────────────────────────────────────────────────────────────────────
+
+agente:
+  nombre: Luna                       # cómo se presenta el agente
+  negocio: Estudio Prana             # nombre del negocio
+  giro: estudio de yoga
+  ciudad: Ciudad de México
+  objetivo: agendar una clase de prueba gratis
+  tono: cálido y breve, de tú, español de México, máximo un emoji por mensaje
+  zona_horaria: America/Mexico_City
+
+modelo:
+  id: claude-opus-5-5                # modelo de Claude
+  esfuerzo: low                      # low | medium | high (más alto = más caro y lento)
+  max_tokens: 2000
+  reintentos_guardianes: 1           # cuántas veces se le pide corregir antes de pasar a una persona
+
+memoria:
+  mensajes_recientes: 12             # cuántos mensajes recuerda de la plática
+  horas_memoria_corta: 24
+
+espera_segundos: 4                   # junta los mensajes que llegan en ráfaga antes de contestar
+
+catalogo:
+  sucursales:
+    - id: centro
+      nombre: Centro
+      direccion: Av. Juárez 123, Col. Centro, CDMX
+      horarios:
+        - { dia: lunes,     hora: "19:00", servicio: Vinyasa }
+        - { dia: miercoles, hora: "19:00", servicio: Vinyasa }
+        - { dia: sabado,    hora: "10:00", servicio: Hatha }
+    - id: norte
+      nombre: Norte
+      direccion: Calz. Vallejo 456, CDMX
+      horarios:
+        - { dia: martes,    hora: "08:00", servicio: Hatha }
+        - { dia: jueves,    hora: "20:00", servicio: Yin }
+  precios:
+    - { concepto: Clase de prueba, precio: 0 }
+    - { concepto: Clase suelta, precio: 180 }
+    - { concepto: Mensualidad (8 clases), precio: 1200 }
+  dias_bloqueados: ["2026-12-25", "2027-01-01"]
+  dias_para_agendar: 14              # hasta cuántos días adelante puede ofrecer citas
+
+reglas:
+  - Cada persona tiene una sola clase de prueba gratis.
+  - No ofrezcas descuentos ni promociones que no estén en los precios.
+  - Si preguntan por clases privadas, toma sus datos y pásalo a una persona.
+
+faq:
+  - p: ¿Qué necesito llevar?
+    r: Ropa cómoda y agua. Tenemos tapetes para prestar.
+  - p: ¿Hay estacionamiento?
+    r: En Centro no; en Norte sí, gratuito.
+
+datos_a_pedir: [nombre, telefono]    # lo que el agente debe conseguir antes de agendar
+
+funnel: [nuevo, interesado, agendado, asistio, inscrito]   # el estado solo avanza
+estados_del_equipo: [asistio, inscrito]                    # solo los marca una persona desde el panel
+
+escalar_si:                           # cuándo pasar la conversación a una persona
+  - una queja o un problema con un pago
+  - pide hablar con una persona
+  - preguntas que no puedes responder con estos datos
+
+momentos:                             # mensajes que el agente envía por su cuenta
+  - id: recordatorio
+    cuando: { antes_de_cita_horas: 24 }
+    texto: "Hola {nombre} 👋 Te esperamos mañana a las {hora} en {sucursal} ({direccion})."
+  - id: aviso_mismo_dia
+    cuando: { antes_de_cita_horas: 2 }
+    texto: "{nombre}, tu clase es hoy a las {hora}. ¡Nos vemos!"
+  - id: como_te_fue
+    cuando: { despues_de_cita_horas: 3 }
+    texto: "¿Cómo te fue en tu clase, {nombre}? Si quieres seguir, te cuento las opciones."
+    solo_si_estado: [agendado, asistio]
+  - id: reactivacion
+    cuando: { sin_respuesta_horas: 48 }
+    texto: "Hola {nombre}, ¿te aparto un lugar para tu clase de prueba esta semana?"
+    solo_si_estado: [nuevo, interesado]
+
+reglas_envio:
+  max_por_persona_dia: 2
+  ventana_horas: 24                   # WhatsApp: fuera de ella solo plantillas aprobadas
+  horario: { desde: "09:00", hasta: "20:00" }
+  palabra_baja: BAJA                  # si la persona la escribe, no se le vuelve a escribir
+
+crm:
+  supabase: false                     # true para copiar leads, citas y mensajes a Supabase
