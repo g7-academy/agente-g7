@@ -19,6 +19,7 @@ class MemoriaCorta:
         self.ttl = int(horas * 3600)
         self.redis = None
         self._local: dict[str, deque] = defaultdict(lambda: deque(maxlen=self.max))
+        self.prefijo = ajustes().redis_prefijo
         url = ajustes().redis_url
         if url:
             try:
@@ -35,7 +36,7 @@ class MemoriaCorta:
         return "redis" if self.redis else "local"
 
     def _clave(self, lead_key: str) -> str:
-        return f"agente:platica:{lead_key}"
+        return f"{self.prefijo}:platica:{lead_key}"
 
     def agregar(self, lead_key: str, rol: str, texto: str) -> None:
         item = {"rol": rol, "texto": texto, "t": time.time()}

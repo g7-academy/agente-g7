@@ -12,6 +12,8 @@ Primero, siempre: `python scripts/verificar_config.py` y la última parte de `lo
 | `AuthenticationError` | Llave de Anthropic mal pegada o vencida | Revisa `.env` (sin comillas ni espacios) o `ant auth login` |
 | `RateLimitError` | Muchos mensajes a la vez | El SDK reintenta solo; si sigue, revisa los límites de tu cuenta |
 | Telegram no responde | Token mal, o webhook y polling a la vez | Corre `telegram_polling.py` (borra el webhook) y revisa el token |
+| `address already in use` | Otro agente usa ese puerto | Cambia `PUERTO` en `.env` y `pm2 delete all && pm2 start ecosystem.config.js` (solo afecta a tu usuario) |
+| Telegram: `409 Conflict` o contesta a medias | El mismo bot corre en tu computadora y en el servidor | Detén una de las dos copias |
 | WhatsApp: 403 en el webhook | Firma inválida | `META_APP_SECRET` debe ser la clave secreta de la app correcta |
 | WhatsApp: no llegan mensajes | Falta suscribir `messages`, app en modo desarrollo, número no tester | Ver canales.md, pasos 6 y 7 |
 | Seguimientos `vencido` en WhatsApp | Fuera de la ventana de 24 h | Normal sin plantillas; ver canales.md |

@@ -43,7 +43,10 @@ async def main() -> None:
     desde = 0
     async with httpx.AsyncClient(timeout=40) as c:
         await c.post(f"{base}/deleteWebhook")
-        yo = (await c.get(f"{base}/getMe")).json()["result"]
+        datos = (await c.get(f"{base}/getMe")).json()
+        if not datos.get("ok"):
+            sys.exit("Telegram no reconoce el TELEGRAM_TOKEN de .env. Cópialo de nuevo desde @BotFather.")
+        yo = datos["result"]
         print(f"Escuchando a @{yo['username']}. Escríbele desde Telegram. Ctrl+C para salir.")
         while True:
             try:

@@ -4,6 +4,7 @@ Los datos del negocio NO van aquí: van en agente.yaml (ver app/negocio.py).
 """
 from __future__ import annotations
 
+import hashlib
 import os
 from dataclasses import dataclass, field
 from functools import lru_cache
@@ -29,6 +30,11 @@ def _bool(nombre: str, defecto: bool = False) -> bool:
     return os.environ.get(nombre, str(defecto)).strip().lower() in ("1", "true", "si", "sí", "yes")
 
 
+def _prefijo_propio() -> str:
+    """Un prefijo distinto por carpeta: varios agentes pueden compartir el mismo Redis sin mezclar pláticas."""
+    return "agente-" + hashlib.sha1(str(RAIZ).encode("utf-8")).hexdigest()[:8]
+
+
 @dataclass(frozen=True)
 class Ajustes:
     anthropic_api_key: str = ""
@@ -36,6 +42,7 @@ class Ajustes:
     archivo_agente: Path = RAIZ / "agente.yaml"
     base_datos: str = f"sqlite:///{RAIZ / 'datos' / 'agente.db'}"
     redis_url: str = ""
+    redis_prefijo: str = "agente"
     carpeta_logs: Path = RAIZ / "logs"
     # Telegram
     telegram_token: str = ""
@@ -64,6 +71,7 @@ def ajustes() -> Ajustes:
         archivo_agente=Path(e("ARCHIVO_AGENTE", str(RAIZ / "agente.yaml"))),
         base_datos=e("BASE_DATOS", f"sqlite:///{RAIZ / 'datos' / 'agente.db'}"),
         redis_url=e("REDIS_URL", ""),
+        redis_prefijo=e("REDIS_PREFIJO", "") or _prefijo_propio(),
         carpeta_logs=Path(e("CARPETA_LOGS", str(RAIZ / "logs"))),
         telegram_token=e("TELEGRAM_TOKEN", ""),
         telegram_secreto_webhook=e("TELEGRAM_SECRETO_WEBHOOK", ""),

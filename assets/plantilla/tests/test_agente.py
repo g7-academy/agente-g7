@@ -186,3 +186,17 @@ def test_envio_fallido_queda_incierto_y_no_se_reintenta(n):
     assert r["incierto"] == 1
     r = asyncio.run(ejecutar_pendientes(n, db.sesion, falla, ahora_local=_a_mediodia(n)))
     assert r["incierto"] == 0
+
+
+def test_cada_carpeta_usa_su_propio_prefijo_de_redis(n, monkeypatch, tmp_path):
+    from app import config
+    from app.memoria import MemoriaCorta
+
+    uno = MemoriaCorta()._clave("telegram:1")
+    monkeypatch.setattr(config, "RAIZ", tmp_path)
+    config.ajustes.cache_clear()
+    try:
+        otro = MemoriaCorta()._clave("telegram:1")
+    finally:
+        config.ajustes.cache_clear()
+    assert uno != otro  # la misma persona, en dos agentes, no comparte plática

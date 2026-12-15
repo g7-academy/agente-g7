@@ -102,7 +102,9 @@ horario, palabra de baja) antes de encenderlo, y prueba con `--una-vez` primero.
 ### 8. Ponerlo en línea
 
 Sigue `references/despliegue.md`: servidor con Linux, `git pull`, `.env` creado a mano en el servidor,
-PM2 con `ecosystem.config.js` (dos procesos: el que contesta y el de seguimientos), y `/health` para revisar.
+PM2 con `ecosystem.config.js` (el que contesta, el de seguimientos y el de Telegram), y `/health` para revisar.
+Si el servidor es compartido, como el del curso, lee primero la sección "Servidor compartido" y pregúntale al
+alumno qué `PUERTO` le tocó.
 
 ## Reglas para ti
 

@@ -11,7 +11,9 @@ Empieza siempre por la consola (`scripts/chat_local.py`), luego Telegram, y deja
 
 `telegram_polling.py` le pregunta a Telegram por mensajes nuevos: no necesita servidor, dominio ni HTTPS.
 
-**En el servidor** puedes seguir con polling (como proceso de PM2) o usar webhook:
+**En el servidor** el polling corre solo como `agente-telegram` en PM2 (`TELEGRAM_MODO=polling`). Detén antes la
+copia de tu computadora: dos programas con el mismo token se quitan los mensajes. Para usar webhook, pon
+`TELEGRAM_MODO=webhook` y regístralo:
 ```
 https://api.telegram.org/bot<TOKEN>/setWebhook?url=https://TU-DOMINIO/webhook/telegram&secret_token=<TELEGRAM_SECRETO_WEBHOOK>
 ```
